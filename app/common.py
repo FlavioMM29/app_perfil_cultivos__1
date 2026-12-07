@@ -111,3 +111,48 @@ HS = {
     "CHIRIMOYA": ["0810902000"], "GUANABANA": ["0810902000","0811909500"],
     "CAMU-CAMU": ["0811909200"], "LUCUMA": ["0811909300"], "ANIS": ["0909610000"],
 }
+
+
+# ---- Presentación de nombres (las fuentes vienen en MAYÚSCULAS y sin tildes) ----
+_ACENTOS = {
+    "ANCASH": "Áncash", "APURIMAC": "Apurímac", "HUANUCO": "Huánuco", "JUNIN": "Junín", "MARTIN": "Martín",
+    "JOSE": "José", "MARIA": "María", "JESUS": "Jesús", "SEBASTIAN": "Sebastián", "ANDRES": "Andrés", "TOMAS": "Tomás",
+    "AGUSTIN": "Agustín", "RIMAC": "Rímac", "JAEN": "Jaén", "LURIN": "Lurín", "ANGELES": "Ángeles", "RIO": "Río",
+    "SAN": "San", "ANTON": "Antón", "ULISES": "Ulises", "NICOLAS": "Nicolás", "BARTOLOME": "Bartolomé", "MIGUEL": "Miguel",
+    "LUCIA": "Lucía", "SOFIA": "Sofía", "TUPAC": "Túpac", "CESAR": "César", "ALVARO": "Álvaro", "GERMAN": "Germán",
+    "FRANCISCO": "Francisco", "MARCOS": "Marcos", "PEDRO": "Pedro", "CRISTOBAL": "Cristóbal", "PERU": "Perú",
+    "HUANCAYO": "Huancayo", "PANGOA": "Pangoa", "CAJAMARCA": "Cajamarca", "SANTA": "Santa", "ROSA": "Rosa",
+}
+_PART = {"DE", "DEL", "LA", "LAS", "LOS", "Y", "E", "EL", "EN", "OF", "AND", "THE", "DA", "DO"}
+_ROMANOS = {"II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII"}
+
+
+def bonito(s) -> str:
+    """'MADRE DE DIOS' -> 'Madre de Dios'; 'JUNIN' -> 'Junín'."""
+    if s is None:
+        return ""
+    out = []
+    for i, w in enumerate(str(s).replace("_", " ").split()):
+        u = w.upper()
+        if u in _ROMANOS:
+            out.append(u)
+        elif u in _ACENTOS:
+            out.append(_ACENTOS[u])
+        elif u in _PART and i > 0:
+            out.append(u.lower())
+        else:
+            out.append("-".join(p.capitalize() for p in u.split("-")) if "-" in u else u.capitalize())
+    return " ".join(out)
+
+
+# ---- Configuración editable: config/cultivos.json (si existe) reemplaza estas listas ----
+import json as _json
+from pathlib import Path as _P
+_cfg = _P(__file__).resolve().parent / "config" / "cultivos.json"
+if _cfg.exists():
+    try:
+        _d = _json.loads(_cfg.read_text(encoding="utf-8"))
+        PERMANENTES = set(_d.get("permanentes", PERMANENTES))
+        HS = _d.get("partidas_hs", HS)
+    except Exception:  # noqa: BLE001
+        pass

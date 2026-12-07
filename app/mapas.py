@@ -4,6 +4,7 @@ import math
 
 import folium
 import numpy as np
+from common import bonito
 from branca.element import MacroElement, Template
 from folium.plugins import Fullscreen, HeatMap, MarkerCluster, MousePosition, Search
 
@@ -26,6 +27,34 @@ COLORES_CULTIVO = {
     "ACEITUNA": "#6d6f2b", "PIÑA": "#ffd54f", "TOMATE": "#ef5350", "ALCACHOFA": "#26a69a", "CAMOTE": "#ba68c8",
     "PAPRIKA": "#c62828", "MAIZ MORADO": "#6a1b9a", "OLLUCO": "#ec407a", "PASTOS": "#81c784", "AVENA FORRAJERA": "#aed581",
 }
+ICONOS = {
+    "PAPA": "🥔", "PALTA": "🥑", "ARROZ": "🌾", "ESPARRAGO": "🌱", "ARANDANO": "🔵", "UVA": "🍇",
+    "MAIZ AMARILLO DURO": "🌽", "MAIZ AMILACEO": "🌽", "MAIZ CHOCLO": "🌽", "MAIZ CHALA": "🌽", "MAIZ MORADO": "🌽",
+    "ALFALFA": "🌿", "CEBADA": "🌾", "CEBADA FORRAJERA": "🌾", "TRIGO BLANDO": "🌾", "TRIGO": "🌾", "QUINUA": "🌾", "AVENA GRANO": "🌾",
+    "PIMIENTO": "🌶\ufe0f", "AJI": "🌶\ufe0f", "ROCOTO": "🌶\ufe0f", "PAPRIKA": "🌶\ufe0f", "PIQUILLO": "🌶\ufe0f", "CEBOLLA": "🧅", "AJO": "🧄",
+    "CAFE": "☕", "CACAO": "🍫", "PLATANO": "🍌", "BANANO": "🍌", "MANGO": "🥭", "LIMON": "🍋", "LIMON DULCE": "🍋",
+    "MANDARINA": "🍊", "NARANJA": "🍊", "TORONJA": "🍊", "TOMATE": "🍅", "ZANAHORIA": "🥕", "PIÑA": "🍍", "FRESA": "🍓",
+    "SANDIA": "🍉", "MELON": "🍈", "COCO": "🥥", "PERA": "🍐", "MANZANA": "🍎", "MELOCOTON": "🍑", "CIRUELA": "🍑",
+    "CEREZO": "🍒", "ACEITUNA": "🌳", "CAMOTE": "🍠", "YUCA": "🍠", "MANI": "🥜", "LECHUGA": "🥬", "ESPINACA": "🥬",
+    "BROCOLI": "🥦", "COLIFLOR": "🥦", "PEPINILLO": "🥒", "BERENJENA": "🍆", "ZAPALLO": "🎃", "FLORES DE CORTE": "💐",
+    "TE": "🍵", "PALMA ACEITERA": "🌴", "CAÑA DE AZUCAR (AZUCAR)": "🎋", "CAÑA DE AZUCAR (ETANOL)": "🎋",
+    "CAÑA DE AZUCAR (ALCOHOL)": "🎋", "CAÑA DE AZUCAR (CHANCACA)": "🎋", "CAÑA DE AZUCAR (FRUTA)": "🎋",
+    "PASTOS": "🌿", "HIERBA LUISA": "🌿", "OREGANO": "🌿", "ALBAHACA": "🌿", "CULANTRO": "🌿", "PEREJIL": "🌿",
+    "FRIJOL GRANO SECO": "🌱", "FRIJOL CAUPI": "🌱", "FRIJOL LOCTAO": "🌱", "HABA GRANO SECO": "🌱", "ARVEJA GRANO VERDE": "🌱",
+    "ALGODON": "☁\ufe0f", "MARACUYA": "🥭", "GRANADA": "🍎", "GRANADILLA": "🍊", "CHIRIMOYA": "🍈", "GUANABANA": "🍈", "PAPAYA": "🍈",
+}
+EMOJI_FONT = "font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;"
+
+
+def icono(c):
+    """Emoji del cultivo (🌱 por defecto)."""
+    return ICONOS.get(c, "🌱")
+
+
+def etq_cultivo(c, nombres):
+    return f"{icono(c)} {nombres[c]}"
+
+
 PALETA_RESPALDO = ["#5c6bc0", "#26c6da", "#ff7043", "#8d6e63", "#78909c", "#d4a017", "#00897b", "#ad1457", "#558b2f", "#6d4c41"]
 
 
@@ -96,7 +125,10 @@ class EscalaDiv:
 
 
 def _legend_box(titulo, rows_html):
-    return f'<div style="{CARD}{FONT}padding:8px 11px;font-size:12px;color:#26372f;max-height:300px;overflow:auto"><div style="font-weight:700;margin-bottom:5px">{titulo}</div>{rows_html}</div>'
+    toggle = "var n=this.nextElementSibling;var o=n.style.display==='none';n.style.display=o?'block':'none';this.querySelector('i').textContent=o?'▾':'▸';"
+    return (f'<div style="{CARD}{FONT}padding:7px 10px;font-size:12px;color:#26372f;max-height:300px;overflow:auto;opacity:.93">'
+            f'<div style="font-weight:700;cursor:pointer;user-select:none;white-space:nowrap" title="Clic para plegar/desplegar" onclick="{toggle}">{titulo} <i style="font-style:normal;color:#7a8680">▾</i></div>'
+            f'<div style="margin-top:5px">{rows_html}</div></div>')
 
 
 def legend_categorica(titulo, items):
@@ -132,6 +164,14 @@ class _Chrome(MacroElement):
 (function(){ try {
   var map_ = {{ this._parent.get_name() }};
   var ct = map_.getContainer(); ct.style.background = '{{ this.bg }}';
+  map_.scrollWheelZoom.disable();
+  var tip = L.DomUtil.create('div', '', ct);
+  tip.style.cssText = 'position:absolute;bottom:34px;left:50%;transform:translateX(-50%);z-index:1000;pointer-events:none;background:rgba(20,38,29,.86);color:#fff;font:12px sans-serif;padding:5px 12px;border-radius:14px;opacity:0;transition:opacity .25s';
+  tip.textContent = 'Haz clic en el mapa para hacer zoom con la rueda';
+  var tt = null;
+  ct.addEventListener('wheel', function(){ if (!map_.scrollWheelZoom.enabled()) { tip.style.opacity = 1; clearTimeout(tt); tt = setTimeout(function(){ tip.style.opacity = 0; }, 1400); } });
+  map_.on('click', function(){ map_.scrollWheelZoom.enable(); tip.style.opacity = 0; });
+  map_.on('mouseout', function(){ map_.scrollWheelZoom.disable(); });
   if (map_.attributionControl) { map_.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank">Leaflet</a> | <a href="https://python-visualization.github.io/folium/" target="_blank">Folium</a>'); }
   var d = L.DomUtil.create('div', '', ct);
   d.style.cssText = {{ this.css_json }};
@@ -165,7 +205,7 @@ def base_map(titulo, subtitulo, bg=OCEANO, claro=True, mouse=True):
 
 
 def agregar_selector_dpto(m, bounds_dep, texto_todos="Todo el Perú", nacional=((-18.5, -81.5), (0.0, -68.5)), actual=None):
-    opts = f'<option value="__all">{texto_todos}</option>' + "".join(f'<option value="{k}"{" selected" if k == actual else ""}>{k.title()}</option>' for k in sorted(bounds_dep))
+    opts = f'<option value="__all">{texto_todos}</option>' + "".join(f'<option value="{k}"{" selected" if k == actual else ""}>{bonito(k)}</option>' for k in sorted(bounds_dep))
     b = dict(bounds_dep); b["__all"] = [list(nacional[0]), list(nacional[1])]
     html = f'<div style="{CARD}{FONT}padding:5px 8px;font-size:13px;display:flex;gap:6px;align-items:center">📍<select style="border:1px solid #ccd5cf;border-radius:6px;padding:2px 4px;{FONT}">{opts}</select></div>'
     js = f"d.querySelector('select').onchange=function(){{var B={json.dumps(b)};map_.fitBounds(B[this.value],{{padding:[10,10]}});}};"
@@ -176,15 +216,64 @@ def agregar_leyenda(m, html, pos="bottomleft"):
     m.add_child(_Ctl(html, pos))
 
 
+class _Declutter(MacroElement):
+    """Oculta las etiquetas que se superponen (gana la de mayor prioridad) y se recalcula al hacer zoom/mover."""
+    _template = Template("""{% macro script(this, kwargs) %}
+(function(){ try {
+  var map_ = {{ this._parent.get_name() }};
+  function run(){
+    var els = Array.prototype.slice.call(map_.getContainer().querySelectorAll('.lbl'));
+    els.forEach(function(e){ e.style.visibility = 'visible'; });
+    els.sort(function(a, b){ return (parseFloat(b.getAttribute('data-p')) || 0) - (parseFloat(a.getAttribute('data-p')) || 0); });
+    var placed = [];
+    els.forEach(function(e){
+      var r = e.getBoundingClientRect(); if (!r.width) return;
+      var pad = 3, hit = false;
+      for (var i = 0; i < placed.length; i++) { var p = placed[i];
+        if (!(r.right + pad < p.left || r.left - pad > p.right || r.bottom + pad < p.top || r.top - pad > p.bottom)) { hit = true; break; } }
+      if (hit) { e.style.visibility = 'hidden'; } else { placed.push(r); }
+    });
+  }
+  map_.on('zoomend moveend overlayadd layeradd', function(){ setTimeout(run, 80); });
+  setTimeout(run, 350); setTimeout(run, 1100);
+} catch(e) { console.error('declutter', e); } })();
+{% endmacro %}""")
+
+    def __init__(self):
+        super().__init__()
+        self._name = "Declutter"
+
+
 def etiquetas(m, items, nombre="Etiquetas", show=True, color="#1b2b23", halo="#ffffff", size=11):
-    """items: (lat, lon, titulo, subtitulo|None)"""
+    """items: (lat, lon, titulo, subtitulo|None[, prioridad]). Las que se superponen se ocultan solas (primero las de mayor prioridad)."""
     fg = folium.FeatureGroup(name=nombre, show=show)
-    sh = f"-1px -1px 0 {halo},1px -1px 0 {halo},-1px 1px 0 {halo},1px 1px 0 {halo}"
-    for la, lo, t, s in items:
+    sh = f"-1px -1px 0 {halo},1px -1px 0 {halo},-1px 1px 0 {halo},1px 1px 0 {halo},0 0 4px {halo}"
+    for it in items:
+        la, lo, t, s = it[:4]
+        prio = it[4] if len(it) > 4 and it[4] is not None else 0
         sub = f'<div style="font-weight:600;font-size:{size-1}px">{s}</div>' if s else ""
-        html = f'<div style="transform:translate(-50%,-50%);text-align:center;white-space:nowrap;{FONT}font-weight:700;font-size:{size}px;color:{color};text-shadow:{sh};line-height:1.1">{t}{sub}</div>'
+        html = (f'<div class="lbl" data-p="{prio}" style="transform:translate(-50%,-50%);text-align:center;white-space:nowrap;{FONT}font-weight:700;'
+                f'font-size:{size}px;color:{color};text-shadow:{sh};line-height:1.1">{t}{sub}</div>')
         folium.Marker([la, lo], icon=folium.DivIcon(html=html, icon_size=(0, 0), icon_anchor=(0, 0)), interactive=False).add_to(fg)
     fg.add_to(m)
+    m.add_child(_Declutter())
+
+
+def iconos(m, items, nombre="Íconos de cultivo", show=True, fs=17):
+    """items: (lat, lon, emoji, prioridad). Se acomodan solos (no se superponen) igual que las etiquetas."""
+    fg = folium.FeatureGroup(name=nombre, show=show)
+    sh = "0 0 3px #fff,0 0 6px #fff,0 1px 2px rgba(0,0,0,.35)"
+    for la, lo, e, prio in items:
+        html = (f'<div class="lbl" data-p="{prio}" style="transform:translate(-50%,-50%);{EMOJI_FONT}font-size:{fs}px;line-height:1;'
+                f'text-shadow:{sh};white-space:nowrap">{e}</div>')
+        folium.Marker([la, lo], icon=folium.DivIcon(html=html, icon_size=(0, 0), icon_anchor=(0, 0)), interactive=False).add_to(fg)
+    fg.add_to(m)
+    m.add_child(_Declutter())
+
+
+def ajustar(m, bounds):
+    """Encuadra el mapa dejando margen a la izquierda/arriba para que los paneles (selector, leyenda, título) no tapen el territorio."""
+    m.fit_bounds(bounds, padding_top_left=(200, 85), padding_bottom_right=(25, 30))
 
 
 def bbox(features):
@@ -218,7 +307,7 @@ def _agrupa(M, ctx):
     return M[(M.PRODUCCION > 0) | (M.PXP > 0)].copy()
 
 
-def mapa_cultivo_principal(M, feats, names, titulo, subtitulo, bounds_dep, contorno_feats, nombres_cultivo):
+def mapa_cultivo_principal(M, feats, names, titulo, subtitulo, bounds_dep, contorno_feats, nombres_cultivo, cent=None, max_iconos=700):
     M = _agrupa(M, None)
     M["V"] = M.PXP / 1000.0                          # millones de S/
     tot = M.groupby("UBIGEO").V.sum()
@@ -234,10 +323,10 @@ def mapa_cultivo_principal(M, feats, names, titulo, subtitulo, bounds_dep, conto
         if k in top.index:
             c, v = top.loc[k, "CULTIVO"], float(top.loc[k, "V"])
             fe.append({"type": "Feature", "geometry": f["geometry"], "properties": {
-                "n": names[k][0].title(), "ctx": f"{names[k][1].title()} · {names[k][2].title()}", "cult": nombres_cultivo[c], "col": cols[c],
+                "n": bonito(names[k][0]), "ctx": f"{bonito(names[k][1])} · {bonito(names[k][2])}", "cult": etq_cultivo(c, nombres_cultivo), "col": cols[c],
                 "val": f"{v:,.2f} M S/", "part": f"{v / tot[k] * 100:,.0f}%" if tot[k] > 0 else "N/D", "top3": top3.get(k, "")}})
         else:
-            fe.append({"type": "Feature", "geometry": f["geometry"], "properties": {"n": names.get(f["properties"]["IDDIST"], ("",))[0].title(), "ctx": "", "cult": "Sin registro", "col": "#e4e8e5", "val": "N/D", "part": "N/D", "top3": ""}})
+            fe.append({"type": "Feature", "geometry": f["geometry"], "properties": {"n": bonito(names.get(f["properties"]["IDDIST"], ("",))[0]), "ctx": "", "cult": "Sin registro", "col": "#e4e8e5", "val": "N/D", "part": "N/D", "top3": ""}})
     m = base_map(titulo, subtitulo)
     g = folium.GeoJson({"type": "FeatureCollection", "features": fe}, name="Cultivo principal",
                        style_function=lambda f: {"fillColor": f["properties"]["col"], "color": "#fff", "weight": .5, "fillOpacity": .9},
@@ -247,12 +336,15 @@ def mapa_cultivo_principal(M, feats, names, titulo, subtitulo, bounds_dep, conto
     g.add_to(m)
     contorno(m, contorno_feats)
     agregar_buscador(m, g, "n", "Buscar distrito…")
-    items = [(nombres_cultivo[c], cols[c]) for c in orden.index[:14]]
+    if cent:
+        tt = top.sort_values("V", ascending=False).head(max_iconos)
+        iconos(m, [(*cent["dist"][k], icono(r.CULTIVO), float(r.V)) for k, r in tt.iterrows() if k in cent["dist"]], fs=16)
+    items = [(etq_cultivo(c, nombres_cultivo), cols[c]) for c in orden.index[:14]]
     if len(orden) > 14: items.append((f"Otros ({len(orden) - 14})", "#9aa5a0"))
     agregar_leyenda(m, legend_categorica(f"Cultivo principal (por valor) · {len(top)} distritos", items))
     agregar_selector_dpto(m, bounds_dep)
     folium.LayerControl(collapsed=True, position="topright").add_to(m)
-    m.fit_bounds(bbox(feats))
+    ajustar(m, bbox(feats))
     return m
 
 
@@ -270,7 +362,7 @@ def mapa_burbujas(M, feats, names, cent, titulo, subtitulo, bounds_dep, contorno
                    style_function=lambda f: {"fillColor": "#f5f2e6", "color": "#b7b2a0", "weight": .5, "fillOpacity": 1}, interactive=False, name="Distritos").add_to(m)
     contorno(m, contorno_feats)
     vmax = float(M.V.max()) if len(M) else 1.0
-    grp = {c: folium.FeatureGroup(name=nombres_cultivo[c]) for c in orden.index}
+    grp = {c: folium.FeatureGroup(name=etq_cultivo(c, nombres_cultivo)) for c in orden.index}
     idx = {}
     for r in M.itertuples():
         k = r.UBIGEO
@@ -281,17 +373,33 @@ def mapa_burbujas(M, feats, names, cent, titulo, subtitulo, bounds_dep, contorno
         off = 0.0 if j == 0 else 0.028
         la, lo = la + off * math.sin(ang), lo + off * math.cos(ang)
         rend = r.PRODUCCION / r.COSECHA if r.COSECHA > 0 else None
-        pop = (f'<div style="{FONT}font-size:12.5px"><b>{nombres_cultivo[r.CULTIVO]}</b><br>{names[k][0].title()} · {names[k][1].title()}<br>'
+        pop = (f'<div style="{FONT}font-size:12.5px"><b>{nombres_cultivo[r.CULTIVO]}</b><br>{bonito(names[k][0])} · {bonito(names[k][1])}<br>'
                f'Producción: <b>{_n(r.PRODUCCION, 1)} t</b><br>Valor: <b>{_n(r.V, 2)} M S/</b><br>Cosecha: {_n(r.COSECHA, 0)} ha · Rend.: {_n(rend, 2)} t/ha</div>')
-        folium.CircleMarker([la, lo], radius=3 + 17 * math.sqrt(r.V / vmax), color="#ffffff", weight=1, fill=True, fill_color=cols[r.CULTIVO], fill_opacity=.82,
-                            tooltip=f"{nombres_cultivo[r.CULTIVO]} · {names[k][0].title()}: {r.V:,.2f} M S/", popup=folium.Popup(pop, max_width=260)).add_to(grp[r.CULTIVO])
+        rad = 3 + 17 * math.sqrt(r.V / vmax)
+        folium.CircleMarker([la, lo], radius=rad, color="#ffffff", weight=1, fill=True, fill_color=cols[r.CULTIVO], fill_opacity=.82,
+                            tooltip=f"{icono(r.CULTIVO)} {nombres_cultivo[r.CULTIVO]} · {bonito(names[k][0])}: {r.V:,.2f} M S/", popup=folium.Popup(pop, max_width=260)).add_to(grp[r.CULTIVO])
+        if rad >= 8.5:   # ícono dentro de las burbujas grandes
+            em = (f'<div style="transform:translate(-50%,-50%);{EMOJI_FONT}font-size:{int(rad * 1.05)}px;line-height:1;pointer-events:none;'
+                  f'filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))">{icono(r.CULTIVO)}</div>')
+            folium.Marker([la, lo], icon=folium.DivIcon(html=em, icon_size=(0, 0), icon_anchor=(0, 0)), interactive=False).add_to(grp[r.CULTIVO])
     for g in grp.values(): g.add_to(m)
-    items = [(nombres_cultivo[c], cols[c]) for c in orden.index[:14]]
+    items = [(etq_cultivo(c, nombres_cultivo), cols[c]) for c in orden.index[:14]]
     agregar_leyenda(m, legend_categorica(f"Cultivo (top {topk} por distrito) · tamaño = valor", items))
     agregar_selector_dpto(m, bounds_dep)
     folium.LayerControl(collapsed=True, position="topright").add_to(m)
-    m.fit_bounds(bbox(feats))
+    ajustar(m, bbox(feats))
     return m
+
+
+# Ícono de clúster: muestra el emoji del cultivo más frecuente y el número de registros agrupados
+JS_CLUSTER = """function(cluster){
+  var ms = cluster.getAllChildMarkers(), cnt = {};
+  ms.forEach(function(m){ var h = (m.options.icon && m.options.icon.options.html) || ''; var r = h.match(/data-e="([^"]*)"/); var e = r ? r[1] : ''; cnt[e] = (cnt[e] || 0) + 1; });
+  var best = '', bn = 0; for (var k in cnt) { if (cnt[k] > bn) { best = k; bn = cnt[k]; } }
+  var n = cluster.getChildCount(), s = n < 10 ? 38 : (n < 50 ? 46 : 54);
+  var bg = n < 10 ? '#2e8b57' : (n < 50 ? '#e0a526' : '#c0503b');
+  return L.divIcon({ html: '<div style="width:' + s + 'px;height:' + s + 'px;border-radius:50%;background:' + bg + ';border:3px solid rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:700 12px sans-serif;line-height:1.05"><span style="font-size:' + Math.round(s * 0.42) + 'px;font-family:Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,sans-serif">' + best + '</span><span>' + n + '</span></div>', className: 'cluster-icon', iconSize: L.point(s, s) });
+}"""
 
 
 def mapa_clusters(M, feats, names, cent, titulo, subtitulo, bounds_dep, contorno_feats, nombres_cultivo, max_reg=2500):
@@ -305,42 +413,85 @@ def mapa_clusters(M, feats, names, cent, titulo, subtitulo, bounds_dep, contorno
     folium.GeoJson({"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": f["geometry"], "properties": {}} for f in feats]},
                    style_function=lambda f: {"fillColor": "#f5f2e6", "color": "#b7b2a0", "weight": .5, "fillOpacity": 1}, interactive=False, name="Distritos").add_to(m)
     contorno(m, contorno_feats)
-    mc = MarkerCluster(name="Registros distrito-cultivo", options={"showCoverageOnHover": False, "maxClusterRadius": 45}).add_to(m)
+    mc = MarkerCluster(name="Registros distrito-cultivo", options={"showCoverageOnHover": False, "maxClusterRadius": 48},
+                       icon_create_function=JS_CLUSTER).add_to(m)
     for r in M.itertuples():
         k = r.UBIGEO
         if k not in cent["dist"]: continue
         rend = r.PRODUCCION / r.COSECHA if r.COSECHA > 0 else None
-        pop = (f'<div style="{FONT}font-size:12.5px"><b>{nombres_cultivo[r.CULTIVO]}</b><br>{names[k][0].title()} · {names[k][1].title()} · {names[k][2].title()}<br>'
+        pop = (f'<div style="{FONT}font-size:12.5px"><b>{nombres_cultivo[r.CULTIVO]}</b><br>{bonito(names[k][0])} · {bonito(names[k][1])} · {bonito(names[k][2])}<br>'
                f'Producción: <b>{_n(r.PRODUCCION, 1)} t</b><br>Valor: <b>{_n(r.V, 2)} M S/</b><br>Rend.: {_n(rend, 2)} t/ha</div>')
-        dot = f'<div style="width:14px;height:14px;border-radius:50%;background:{cols[r.CULTIVO]};border:2px solid #fff;box-shadow:0 0 3px rgba(0,0,0,.5)"></div>'
-        folium.Marker(cent["dist"][k], icon=folium.DivIcon(html=dot, icon_size=(14, 14), icon_anchor=(7, 7)),
-                      tooltip=f"{nombres_cultivo[r.CULTIVO]} · {names[k][0].title()}", popup=folium.Popup(pop, max_width=260)).add_to(mc)
-    items = [(f"{nombres_cultivo[c]} ({n})", cols[c]) for c, n in orden.items()][:14]
+        e = icono(r.CULTIVO)
+        dot = (f'<div data-e="{e}" style="width:30px;height:30px;border-radius:50%;background:{cols[r.CULTIVO]};border:2.5px solid #fff;'
+               f'box-shadow:0 1px 5px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;{EMOJI_FONT}font-size:16px;line-height:1">{e}</div>')
+        folium.Marker(cent["dist"][k], icon=folium.DivIcon(html=dot, icon_size=(30, 30), icon_anchor=(15, 15)),
+                      tooltip=f"{e} {nombres_cultivo[r.CULTIVO]} · {bonito(names[k][0])}", popup=folium.Popup(pop, max_width=260)).add_to(mc)
+    items = [(f"{etq_cultivo(c, nombres_cultivo)} ({n})", cols[c]) for c, n in orden.items()][:14]
     nota = f" (top {max_reg:,} por valor)" if n_total > max_reg else ""
     agregar_leyenda(m, legend_categorica(f"Registros: {len(M):,}{nota}", items))
     agregar_selector_dpto(m, bounds_dep)
     folium.LayerControl(collapsed=True, position="topright").add_to(m)
-    m.fit_bounds(bbox(feats))
+    ajustar(m, bbox(feats))
     return m
+
+
+class _HeatZoom(MacroElement):
+    """Ajusta radio/desenfoque de la capa de calor según el zoom, para que se vea continua a cualquier escala."""
+    _template = Template("""{% macro script(this, kwargs) %}
+(function(){ try {
+  var map_ = {{ this._parent.get_name() }}; var h = {{ this.layer_name }};
+  function adj(){ var z = map_.getZoom(); var r = Math.max(16, Math.min(70, 6.5 * (z - 2.2))); h.setOptions({radius: r, blur: Math.round(r * 0.85)}); }
+  map_.on('zoomend', adj); adj();
+} catch(e) { console.error('heatzoom', e); } })();
+{% endmacro %}""")
+
+    def __init__(self, layer):
+        super().__init__()
+        self._name = "HeatZoom"
+        self.layer_name = layer.get_name()
+
+
+GRAD_CALOR = {0.0: "rgba(20,10,60,0)", 0.18: "#2a0f5c", 0.36: "#7a1f78", 0.54: "#c93c4b", 0.72: "#f58a1f", 0.88: "#f8d14a", 1.0: "#fffbd0"}
 
 
 def mapa_calor(M, feats, cent, names, titulo, subtitulo, bounds_dep, prov_labels):
     M = _agrupa(M, None)
+    M["V"] = M.PXP / 1000.0
     M["w"] = M.PRODUCCION / M.groupby("CULTIVO").PRODUCCION.transform("max").replace(0, np.nan)     # normaliza por cultivo
     W = M.groupby("UBIGEO").w.sum()
+    V = M.groupby("UBIGEO").V.sum()
     pts = [[*cent["dist"][k], float(v)] for k, v in W.items() if k in cent["dist"] and v > 0]
     mx = max([p[2] for p in pts]) if pts else 1.0
-    pts = [[a, b, (c / mx) ** 0.6] for a, b, c in pts]
-    m = base_map(titulo, subtitulo, bg="#0b0d0c")
+    pts = [[a, b, (c / mx) ** 0.55] for a, b, c in pts]
+    m = base_map(titulo, subtitulo, bg="#0a0c12")
     folium.GeoJson({"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": f["geometry"], "properties": {}} for f in feats]},
-                   style_function=lambda f: {"fillColor": "#141917", "color": "#3a4540", "weight": .4, "fillOpacity": 1}, interactive=False, name="Distritos").add_to(m)
-    HeatMap(pts, name="Polos agroproductivos", radius=26, blur=22, min_opacity=.3, max_zoom=9,
-            gradient={0.2: "#2b4a6f", 0.4: "#7a9a5b", 0.6: "#e8b25a", 0.8: "#ee6c3c", 1.0: "#e11d1d"}).add_to(m)
-    if prov_labels: etiquetas(m, prov_labels, "Nombres de provincias", color="#f2f5f3", halo="#0b0d0c", size=11)
-    agregar_leyenda(m, '<div style="background:rgba(20,25,23,.92);color:#e9efec;border-radius:10px;padding:8px 11px;font-size:12px;' + FONT +
-                    'box-shadow:0 1px 8px rgba(0,0,0,.5)"><b>Intensidad</b><div style="width:150px;height:10px;margin-top:5px;border-radius:3px;background:linear-gradient(90deg,#2b4a6f,#7a9a5b,#e8b25a,#ee6c3c,#e11d1d)"></div>'
-                    '<div style="display:flex;justify-content:space-between;width:150px"><span>baja</span><span>alta</span></div></div>')
+                   style_function=lambda f: {"fillColor": "#131824", "color": "#2c3447", "weight": .5, "fillOpacity": 1}, interactive=False, name="Distritos").add_to(m)
+    hl = HeatMap(pts, name="Polos agroproductivos", radius=30, blur=26, min_opacity=.28, max_zoom=11, gradient=GRAD_CALOR)
+    hl.add_to(m)
+    m.add_child(_HeatZoom(hl))
+    # focos: los 8 distritos con mayor intensidad
+    fg = folium.FeatureGroup(name="Focos productivos")
+    top = W.sort_values(ascending=False).head(8)
+    dom = M.sort_values("V", ascending=False).groupby("UBIGEO").head(1).set_index("UBIGEO").CULTIVO
+    for i, (k, w) in enumerate(top.items(), 1):
+        if k not in cent["dist"]: continue
+        la, lo = cent["dist"][k]
+        nm = bonito(names[k][0]); pv = bonito(names[k][1])
+        dot = ('<div style="width:13px;height:13px;border-radius:50%;background:#fff6c8;border:2px solid #ffb703;'
+               'box-shadow:0 0 0 5px rgba(255,183,3,.28),0 0 18px 7px rgba(255,140,0,.55)"></div>')
+        folium.Marker([la, lo], icon=folium.DivIcon(html=dot, icon_size=(13, 13), icon_anchor=(6, 6)),
+                      tooltip=f"#{i} {nm} ({pv}) · valor {V.get(k, 0):,.1f} M S/").add_to(fg)
+        lab = (f'<div style="transform:translate(10px,-50%);white-space:nowrap;{FONT}font-weight:700;font-size:11px;color:#fff3c4;'
+               f'text-shadow:0 0 4px #000,0 0 8px #000,1px 1px 2px #000"><span style="{EMOJI_FONT}">{icono(dom.get(k, ""))}</span> {i}. {nm}</div>')
+        folium.Marker([la, lo], icon=folium.DivIcon(html=lab, icon_size=(0, 0), icon_anchor=(0, 0)), interactive=False).add_to(fg)
+    fg.add_to(m)
+    if prov_labels: etiquetas(m, prov_labels, "Nombres de provincias", color="#c9d3e6", halo="#0a0c12", size=10)
+    agregar_leyenda(m, '<div style="background:rgba(14,17,26,.92);color:#e9efec;border-radius:10px;padding:8px 11px;font-size:12px;' + FONT +
+                    'box-shadow:0 1px 8px rgba(0,0,0,.5);opacity:.95"><b>Densidad de producción</b><div style="width:160px;height:10px;margin-top:6px;border-radius:3px;'
+                    'background:linear-gradient(90deg,#2a0f5c,#7a1f78,#c93c4b,#f58a1f,#f8d14a,#fffbd0)"></div>'
+                    '<div style="display:flex;justify-content:space-between;width:160px;margin-top:2px"><span>baja</span><span>alta</span></div>'
+                    '<div style="margin-top:6px;color:#f8d14a">● Focos: top 8 distritos</div></div>')
     agregar_selector_dpto(m, bounds_dep)
     folium.LayerControl(collapsed=True, position="topright").add_to(m)
-    m.fit_bounds(bbox(feats))
+    ajustar(m, bbox(feats))
     return m
