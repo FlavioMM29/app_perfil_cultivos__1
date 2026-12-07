@@ -1,7 +1,9 @@
 """Vistas 3D con Pydeck (deck.gl): columnas, polígonos extruidos, hexágonos y arcos comerciales.
 
 Se dibujan sin mapa base de terceros (los estilos de CARTO ya exigen clave): el contexto geográfico lo dan
-los propios polígonos del Perú / del mundo.  El resultado se inserta como HTML puro (components.html).
+los propios polígonos del Perú / del mundo.  En la app se muestran con `st.pydeck_chart` (deck.gl incluido en
+Streamlit); `a_html` queda solo como respaldo, porque ese HTML descarga deck.gl de un CDN dentro de un iframe
+y en Streamlit Community Cloud puede quedarse en negro.
 """
 import math
 

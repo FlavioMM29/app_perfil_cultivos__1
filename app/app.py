@@ -56,6 +56,11 @@ html, body, [class*="css"], .stMarkdown, .stSelectbox, .stRadio {{ font-family: 
 div[data-testid="stSidebar"] {{ background:#f4f7f4; border-right:1px solid #e0e8e2; }}
 button[data-baseweb="tab"] {{ font-weight:600; }}
 iframe {{ border-radius:14px; }}
+.deck3d {{ background:linear-gradient(100deg,#0a1020 0%,#13223c 100%); color:#fff; border:1px solid rgba(120,150,200,.25);
+        border-radius:14px; padding:9px 18px 8px; text-align:center; }}
+.deck3d .t {{ font-weight:700; font-size:.95rem; }}
+.deck3d .s {{ font-size:.76rem; opacity:.72; }}
+.deck3d-lg {{ margin-top:6px; }}
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
@@ -119,6 +124,30 @@ def mostrar_mapa(m, height, key, clic=False):
             st.warning(f"El componente de mapas falló ({type(e).__name__}); se usa el modo compatible.")
     components.html(m.get_root().render(), height=height + 10, scrolling=False)
     return None
+
+
+def deck3d(deck, titulo, sub, leyenda=None, height=660):
+    """Muestra un Deck de Pydeck con el componente nativo de Streamlit.
+
+    No se usa `deck.to_html()` + `components.html`: ese HTML carga deck.gl desde un CDN dentro de
+    un iframe y en Streamlit Community Cloud la carga puede fallar, dejando el recuadro negro.
+    El componente nativo trae deck.gl incluido y se dibuja sin depender de internet.
+    La opción «Vistas 3D como HTML» (Ajustes avanzados) permite volver al HTML si hiciera falta.
+    """
+    if st.session_state.get("deck3d_html", False):
+        components.html(vista3d.a_html(deck, titulo, sub, leyenda), height=height + 20, scrolling=False)
+        return
+    st.markdown(f'<div class="deck3d"><div class="t">{titulo}</div><div class="s">{sub}</div></div>', unsafe_allow_html=True)
+    try:
+        try:
+            st.pydeck_chart(deck, width="stretch", height=height)
+        except TypeError:                                   # Streamlit antiguo sin width=
+            st.pydeck_chart(deck, use_container_width=True, height=height)
+    except Exception as e:                                  # noqa: BLE001
+        st.warning(f"El visor 3D nativo falló ({type(e).__name__}); se usa el HTML de Pydeck (necesita internet).")
+        components.html(vista3d.a_html(deck, titulo, sub, leyenda), height=height + 20, scrolling=False)
+    if leyenda:
+        st.markdown(f'<div class="deck3d-lg">{leyenda}</div>', unsafe_allow_html=True)
 
 
 def tabla(df, **kw):
@@ -288,6 +317,8 @@ with st.sidebar:
         nivel_map = st.selectbox("Nivel del mapa", ["Automático", "Departamento", "Provincia", "Distrito"], key="nivel_map", disabled=not es_dist,
                                  help="«Automático» baja de nivel según la ubicación elegida.")
         st.checkbox("Modo compatible de mapas", key="modo_compat", help="Actívalo solo si no ves los mapas: los dibuja como HTML puro.")
+        st.checkbox("Vistas 3D como HTML", key="deck3d_html",
+                    help="Actívalo solo si el visor 3D nativo no se ve: dibuja las vistas 3D con el HTML de Pydeck (requiere internet).")
     _hasta = MANIFIESTO.get("fuentes", {}).get("sisagri", {}).get("hasta", "—")
     st.caption(f"Datos de producción hasta **{_hasta}** · actualizado {MANIFIESTO.get('actualizado', '—')}")
 
@@ -1357,9 +1388,9 @@ def _tab1():
         if (vista3 != "Arcos comerciales") and not (vista3 == "Hexágonos de concentración" and not es_dist and fuente == "Cultivo elegido"):
             st.warning("Sin datos para la selección.")
     else:
-        components.html(vista3d.a_html(deck3, titulo3, sub3, leyenda3), height=680, scrolling=False)
-        st.caption("Vista renderizada con WebGL: necesita internet (carga deck.gl) y un navegador con aceleración gráfica. "
-                   "Si ves el recuadro negro vacío, usa la vista 2D (Folium) de la pestaña «Perfil productivo».")
+        deck3d(deck3, titulo3, sub3, leyenda3, height=660)
+        st.caption("Vista WebGL del componente nativo de Streamlit (no descarga deck.gl de internet). "
+                   "Si aun así no se viera, activa «Vistas 3D como HTML» en ⚙️ Ajustes avanzados de la barra lateral.")
 
 
 # ═════════ TAB 2: COMERCIO ═════════
@@ -1433,9 +1464,9 @@ def _tab2():
                 if deck_c is None:
                     st.info("Sin datos para dibujar los arcos.")
                 else:
-                    components.html(vista3d.a_html(deck_c, f"{mapas.icono(cultivo)} {flujo} de {pretty(cultivo)}", f"{mtr} · ene–{MESES_ABR[corte_c-1].lower()} · {anios_txt}",
-                                                   cmw.legend(mtr, lambda x: f"{x:,.0f}")), height=640, scrolling=False)
-                    st.caption("Vista 3D con WebGL: necesita internet y aceleración gráfica. Clic derecho o Ctrl + arrastrar para girar.")
+                    deck3d(deck_c, f"{mapas.icono(cultivo)} {flujo} de {pretty(cultivo)}", f"{mtr} · ene–{MESES_ABR[corte_c-1].lower()} · {anios_txt}",
+                           cmw.legend(mtr, lambda x: f"{x:,.0f}"), height=620)
+                    st.caption("Vista 3D con WebGL (componente nativo de Streamlit). Clic derecho o Ctrl + arrastrar para girar.")
             if "ZONAS FRANCAS DEL PERU" in Xc.PAIS.values:
                 zf = Xc[Xc.PAIS == "ZONAS FRANCAS DEL PERU"][col].sum()
                 if zf > 0: st.caption(f"Además, {zf:,.1f} ({mtr}) corresponden a Zonas Francas del Perú (sin ubicación en el mapa).")
