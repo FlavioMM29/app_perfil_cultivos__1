@@ -1,0 +1,259 @@
+{
+ "permanentes": [
+  "ACEITUNA",
+  "ACHIOTE",
+  "AGUAJE",
+  "AGUAYMANTO",
+  "ALCACHOFA",
+  "ALFALFA",
+  "ALGODON",
+  "ARANDANO",
+  "ARAZA",
+  "BANANO",
+  "BRAQUEARIA",
+  "CACAO",
+  "CAFE",
+  "CAMU-CAMU",
+  "CAÑA DE AZUCAR (ALCOHOL)",
+  "CAÑA DE AZUCAR (AZUCAR)",
+  "CAÑA DE AZUCAR (CHANCACA)",
+  "CAÑA DE AZUCAR (ETANOL)",
+  "CAÑA DE AZUCAR (FRUTA)",
+  "CEREZO",
+  "CHIRIMOYA",
+  "CIRUELA",
+  "COCO",
+  "DAMASCO",
+  "DATIL",
+  "ESPARRAGO",
+  "FRESA",
+  "GRAMALOTE",
+  "GRANADA",
+  "GRANADILLA",
+  "GUANABANA",
+  "GUAYABA",
+  "HIGO",
+  "KAKI O CAQUI",
+  "KING GRASS",
+  "LIMON",
+  "LIMON DULCE",
+  "LUCUMA",
+  "MACADAMIA",
+  "MANDARINA",
+  "MANGO",
+  "MANZANA",
+  "MARACUYA",
+  "MARAÑON",
+  "MELOCOTON",
+  "MEMBRILLO",
+  "NARANJA",
+  "NISPERO",
+  "OLIVO",
+  "PALMA ACEITERA",
+  "PALTA",
+  "PAPAYA",
+  "PASTOS",
+  "PECANA",
+  "PERA",
+  "PIJUAYO",
+  "PIÑA",
+  "PLATANO",
+  "POMAROSA",
+  "RYE GRASS",
+  "SACHA INCHI",
+  "TARA",
+  "TE",
+  "TORONJA",
+  "TREBOL",
+  "TUNA",
+  "UVA",
+  "VID",
+  "ZAPOTE"
+ ],
+ "partidas_hs": {
+  "ESPARRAGO": [
+   "0709200000",
+   "0710801000",
+   "2005600000"
+  ],
+  "PALTA": [
+   "0804400000"
+  ],
+  "MANGO": [
+   "0804502000",
+   "0811909100"
+  ],
+  "UVA": [
+   "0806100000"
+  ],
+  "ARANDANO": [
+   "0810400000"
+  ],
+  "CACAO": [
+   "1801"
+  ],
+  "CAFE": [
+   "0901"
+  ],
+  "QUINUA": [
+   "1008"
+  ],
+  "PAPA": [
+   "0701",
+   "0710100000",
+   "2004100000",
+   "2005200000"
+  ],
+  "CEBOLLA": [
+   "0703"
+  ],
+  "TOMATE": [
+   "0702"
+  ],
+  "BANANO": [
+   "0803"
+  ],
+  "NARANJA": [
+   "0805100000"
+  ],
+  "MANDARINA": [
+   "08052"
+  ],
+  "LIMON": [
+   "080550"
+  ],
+  "TORONJA": [
+   "0805400000"
+  ],
+  "PIÑA": [
+   "0804300000"
+  ],
+  "DATIL": [
+   "0804100000"
+  ],
+  "HIGO": [
+   "0804200000"
+  ],
+  "GUAYABA": [
+   "0804501000"
+  ],
+  "ARROZ": [
+   "1006"
+  ],
+  "MAIZ AMARILLO DURO": [
+   "1005"
+  ],
+  "ALGODON": [
+   "5201",
+   "5202",
+   "5203"
+  ],
+  "OREGANO": [
+   "1211903000"
+  ],
+  "TRIGO BLANDO": [
+   "1001"
+  ],
+  "ALCACHOFA": [
+   "0709910000",
+   "2005991000"
+  ],
+  "PIQUILLO": [
+   "2005992000"
+  ],
+  "FRIJOL CAUPI": [
+   "07133"
+  ],
+  "GARBANZO": [
+   "0713209000"
+  ],
+  "LENTEJA GRANO SECO": [
+   "0713409000"
+  ],
+  "MACA": [
+   "0714901000"
+  ],
+  "CAMOTE": [
+   "07142"
+  ],
+  "LECHUGA": [
+   "0705"
+  ],
+  "ZANAHORIA": [
+   "0706100000"
+  ],
+  "PEPINILLO": [
+   "0707"
+  ],
+  "APIO": [
+   "0709400000"
+  ],
+  "ESPINACA": [
+   "0709700000"
+  ],
+  "BROCOLI": [
+   "0704100000",
+   "0710802000"
+  ],
+  "COCO": [
+   "0801"
+  ],
+  "SANDIA": [
+   "080711"
+  ],
+  "MELON": [
+   "080719"
+  ],
+  "PAPAYA": [
+   "0807200000",
+   "0811909600"
+  ],
+  "MANZANA": [
+   "0808100000"
+  ],
+  "PERA": [
+   "0808300000"
+  ],
+  "MEMBRILLO": [
+   "0808400000"
+  ],
+  "DAMASCO": [
+   "0809100000"
+  ],
+  "CEREZO": [
+   "0809210000"
+  ],
+  "MELOCOTON": [
+   "0809300000"
+  ],
+  "CIRUELA": [
+   "0809400000"
+  ],
+  "FRESA": [
+   "0810100000"
+  ],
+  "GRANADILLA": [
+   "0810901000"
+  ],
+  "MARACUYA": [
+   "0810901000",
+   "0811909400"
+  ],
+  "CHIRIMOYA": [
+   "0810902000"
+  ],
+  "GUANABANA": [
+   "0810902000",
+   "0811909500"
+  ],
+  "CAMU-CAMU": [
+   "0811909200"
+  ],
+  "LUCUMA": [
+   "0811909300"
+  ],
+  "ANIS": [
+   "0909610000"
+  ]
+ }
+}
